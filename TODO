@@ -1,0 +1,23 @@
+TODO:
+- budgetting:
+    - track budgetting records:
+        - make the date prettier
+        - change the table for budget history and make it prettier and consistent to the other table:
+            - follow the parent-child structure in the list
+            - consider the rest ratio in the list
+            - move the pie chart outside the table, and make it interactable
+            - the pie chart would show the total or the selected date
+            - show totals under the respective columns
+            - add an option for sorting and filtering the table by date, ratio, or amount
+        - show budget history in the dashboard
+        - add a button to manage budgetting plan records
+    - align pie chart with the first row of the table
+- add to github
+- portfolio tracker
+    - move logout and profile under user name
+    - change user showing from name to icon
+- track cards and accounts (both considered account)
+- fix mobile views
+- transactions
+- add cards, accounts and symbols
+- highlight or choose a card or set of symbols for each budgetting
