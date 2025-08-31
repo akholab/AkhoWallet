@@ -326,3 +326,6 @@ logs/
 # Backup files
 *.bak
 *.backup
+
+# Reference repositories (for study purposes)
+element-plus-reference/
