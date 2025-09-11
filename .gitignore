@@ -329,3 +329,6 @@ logs/
 
 # Reference repositories (for study purposes)
 element-plus-reference/
+
+# Temporary directories
+temp/
