@@ -91,6 +91,9 @@ The Django backend will be available at `http://localhost:8000`
    ```
 
 The Vue.js frontend will be available at `http://localhost:8080`
+## 🎨 Design Template Reference
+This project uses the SB Admin 2 Bootstrap template for UI layout and styling:
+- https://github.com/startbootstrap/startbootstrap-sb-admin-2
 
 ## 📁 Project Structure
 

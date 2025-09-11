@@ -1,4 +1,8 @@
 TODO:
+- update frontend design:
+    - update tables
+    - update budget history table
+    - update profile menu
 - budgetting:
     - track budgetting records:
         - make the date prettier
@@ -20,3 +24,5 @@ TODO:
 - transactions
 - add cards, accounts and symbols
 - highlight or choose a card or set of symbols for each budgetting
+
+Try making the HomeView to a modular design. And change the name of the HomeView to DashboardView
