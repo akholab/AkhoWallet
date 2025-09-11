@@ -157,6 +157,7 @@
                     size="small"
                     class="custom-date-picker"
                     :disabled-date="disabledDate"
+                    style="width: 100% !important; --el-date-editor-width: 100% !important;"
                     :shortcuts="dateShortcuts"
                   />
                 </div>
@@ -939,6 +940,23 @@ export default {
 
 .custom-date-picker {
   width: 100% !important;
+}
+
+/* Override Element Plus date editor width with higher specificity */
+.custom-date-picker.el-date-editor.el-input {
+  width: 100% !important;
+}
+
+/* Alternative approach - target the wrapper and override CSS variable */
+.date-picker-wrapper .custom-date-picker {
+  --el-date-editor-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Even more specific override */
+.date-picker-wrapper .el-date-editor.el-input.custom-date-picker {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .custom-date-picker .el-input__wrapper {

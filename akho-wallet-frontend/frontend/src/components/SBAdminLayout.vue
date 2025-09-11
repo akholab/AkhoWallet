@@ -141,4 +141,44 @@ export default {
 .container-fluid {
   min-height: calc(100vh - 116px);
 }
+
+/* Fix sidebar positioning to prevent scrolling */
+.sidebar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+/* Adjust content wrapper margin to account for fixed sidebar */
+#content-wrapper {
+  margin-left: 6.5rem;
+}
+
+/* When sidebar is expanded, adjust margin */
+body:not(.sidebar-toggled) #content-wrapper {
+  margin-left: 14rem;
+}
+
+/* When sidebar is toggled (collapsed), adjust margin */
+body.sidebar-toggled #content-wrapper {
+  margin-left: 6.5rem;
+}
+
+/* Ensure proper spacing on mobile */
+@media (max-width: 768px) {
+  .sidebar {
+    margin-left: -14rem;
+  }
+  
+  .sidebar.toggled {
+    margin-left: 0;
+  }
+  
+  #content-wrapper {
+    margin-left: 0;
+  }
+}
 </style>

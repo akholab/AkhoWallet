@@ -1,7 +1,4 @@
 TODO:
-- update frontend design:
-    - update budget history table
-    - update profile menu
 - budgetting:
     - track budgetting records:
         - make the date prettier
@@ -18,6 +15,9 @@ TODO:
 - portfolio tracker
     - move logout and profile under user name
     - change user showing from name to icon
+- update frontend design:
+    - update budget history table
+    - update profile menu
 - track cards and accounts (both considered account)
 - fix mobile views
 - transactions
