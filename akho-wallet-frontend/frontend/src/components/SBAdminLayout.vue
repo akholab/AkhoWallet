@@ -19,6 +19,12 @@
         <hr class="sidebar-divider">
         <div class="sidebar-heading">Pages</div>
         <li class="nav-item">
+          <router-link class="nav-link" to="/wallet">
+            <i class="fas fa-wallet"></i>
+            <span>Wallet</span>
+          </router-link>
+        </li>
+        <li class="nav-item">
           <router-link class="nav-link" to="/budgets">
             <i class="fas fa-chart-pie"></i>
             <span>Budgets</span>
@@ -34,12 +40,6 @@
           <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">
             <i class="fas fa-chart-line"></i>
             <span>Portfolio</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">
-            <i class="fas fa-credit-card"></i>
-            <span>Accounts</span>
           </a>
         </li>
         <li class="nav-item">

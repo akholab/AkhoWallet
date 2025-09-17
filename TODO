@@ -1,4 +1,16 @@
 TODO:
+- wallets:
+    - track banks, cards and accounts
+    - transactions
+- Update Dashboard View (1)
+- Try making the HomeView to a modular design (2)
+- portfolio tracker
+    - move logout and profile under user name
+    - change user showing from name to icon
+    - separate stocks, crypto, commodities, etc.
+- testing (3)
+- code TODOs:
+    - implement budget creation function in HomeView.vue:265 (currently just shows success message)
 - budgetting:
     - track budgetting records:
         - make the date prettier
@@ -12,16 +24,19 @@ TODO:
         - show budget history in the dashboard
         - add a button to manage budgetting plan records
     - align pie chart with the first row of the table
-- portfolio tracker
-    - move logout and profile under user name
-    - change user showing from name to icon
+    - move planning, overview, and history under this menu
 - update frontend design:
     - update budget history table
     - update profile menu
-- track cards and accounts (both considered account)
 - fix mobile views
-- transactions
 - add cards, accounts and symbols
 - highlight or choose a card or set of symbols for each budgetting
-
-Try making the HomeView to a modular design. And change the name of the HomeView to DashboardView
+- connect external APIS:
+    - currency conversion
+    - exchange rates
+    - stock prices
+    - crypto prices
+    - commodity prices
+    - news
+    - weather
+    - etc.

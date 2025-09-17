@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/accounts/', include('applications.Accounts.urls')),
     path('api/budget/', include('applications.Budget.urls')),
+    path('api/wallet/', include('applications.Wallet.urls')),
 ]
 
 # Serve media files during development

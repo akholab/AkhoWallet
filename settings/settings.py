@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 
     'applications.Accounts',  # Custom app for user authentication
     'applications.Budget',  # Custom app for budget management
+    'applications.Wallet',  # Custom app for wallet/bank management
 ]
 
 MIDDLEWARE = [
