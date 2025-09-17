@@ -150,6 +150,14 @@ export default {
   height: 100vh;
   z-index: 1000;
   overflow-y: auto;
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Adjust content wrapper margin to account for fixed sidebar */

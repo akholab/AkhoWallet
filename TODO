@@ -1,9 +1,25 @@
 TODO:
 - wallets:
-    - track banks, cards and accounts
+    - remove null=true and blank=true for bank relatedfield
+    - make the bank account creation and editing prettier
+    - make the bank account deletion prettier
+    - make the bank account deletion errors prettier
     - transactions
+    - add tags for accounts
+    - show thousands separator in input fields
+    - add a button for adding cards to an account, instead of showing only CreditCard type
+    - record card details by user request and ask for permission
 - Update Dashboard View (1)
 - Try making the HomeView to a modular design (2)
+- connect external APIS (4):
+    - currency conversion
+    - exchange rates
+    - stock prices
+    - crypto prices
+    - commodity prices
+    - news
+    - weather
+    - etc.
 - portfolio tracker
     - move logout and profile under user name
     - change user showing from name to icon
@@ -31,12 +47,3 @@ TODO:
 - fix mobile views
 - add cards, accounts and symbols
 - highlight or choose a card or set of symbols for each budgetting
-- connect external APIS:
-    - currency conversion
-    - exchange rates
-    - stock prices
-    - crypto prices
-    - commodity prices
-    - news
-    - weather
-    - etc.

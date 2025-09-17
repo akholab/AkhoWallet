@@ -8,9 +8,6 @@
            <label class="mr-2 mb-0 text-muted small">Show Inactive Accounts:</label>
            <el-switch
              v-model="showInactiveAccounts"
-             inline-prompt
-             active-text="All"
-             inactive-text="Active"
              size="small"
            />
          </div>
@@ -106,15 +103,15 @@
           <table class="table table-bordered" width="100%" cellspacing="0">
             <thead>
               <tr>
-                <th @click="sortBy('name')" class="sortable-header">
-                  Bank Name
-                  <i class="fas fa-sort" v-if="sortField !== 'name'"></i>
-                  <i class="fas fa-sort-up" v-else-if="sortDirection === 'asc'"></i>
-                  <i class="fas fa-sort-down" v-else></i>
-                </th>
                 <th @click="sortBy('account_name')" class="sortable-header">
                   Account Name
                   <i class="fas fa-sort" v-if="sortField !== 'account_name'"></i>
+                  <i class="fas fa-sort-up" v-else-if="sortDirection === 'asc'"></i>
+                  <i class="fas fa-sort-down" v-else></i>
+                </th>
+                <th @click="sortBy('bank_name')" class="sortable-header">
+                  Bank Name
+                  <i class="fas fa-sort" v-if="sortField !== 'bank_name'"></i>
                   <i class="fas fa-sort-up" v-else-if="sortDirection === 'asc'"></i>
                   <i class="fas fa-sort-down" v-else></i>
                 </th>
@@ -147,39 +144,69 @@
             </thead>
             <tbody>
               <tr v-for="bank in sortedBanks" :key="bank.id" :data-bank-id="bank.id">
-                <!-- Bank Name -->
-                <td @dblclick="startEdit(bank, 'name')" class="editable-cell">
-                  <input 
-                    v-if="editingBank && editingBank.id === bank.id && editingField === 'name'"
-                    v-model="editingBank.name"
-                    @blur="saveEdit(bank)"
-                    @keyup.enter="saveEdit(bank)"
-                    @keyup.escape="cancelEdit()"
-                    class="form-control form-control-sm"
-                  />
-                  <span v-else>{{ bank.name }}</span>
-                </td>
-                
                 <!-- Account Name -->
                 <td @dblclick="startEdit(bank, 'account_name')" class="editable-cell">
                   <input 
-                    v-if="editingBank && editingBank.id === bank.id && editingField === 'account_name'"
-                    v-model="editingBank.account_name"
+                    v-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'account_name'"
+                    v-model="editingBankAccount.account_name"
                     @blur="saveEdit(bank)"
                     @keyup.enter="saveEdit(bank)"
                     @keyup.escape="cancelEdit()"
                     class="form-control form-control-sm"
                   />
-                  <span v-else>{{ bank.account_name }}</span>
+                  <span v-else>
+                    <i v-if="bank.account_type === 'credit'" class="fas fa-credit-card text-primary mr-2"></i>
+                    {{ bank.account_name }}
+                  </span>
+                </td>
+                
+                <!-- Bank Name -->
+                <td @dblclick="startEdit(bank, 'bank')" class="editable-cell">
+                  <div v-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'bank'" class="d-flex align-items-center">
+                    <el-select 
+                      v-model="editingBankAccount.bank" 
+                      placeholder="Select a bank" 
+                      style="width: 100%; margin-right: 5px;"
+                    >
+                      <el-option 
+                        v-for="availableBank in availableBanks" 
+                        :key="availableBank.id" 
+                        :label="availableBank.name"
+                        :value="availableBank.id"
+                      >
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span>{{ availableBank.name }}</span>
+                          <el-button 
+                            type="danger" 
+                            size="small" 
+                            @click.stop="handleDeleteBankFromDropdown(availableBank)"
+                            title="Delete Bank"
+                            class="ml-2"
+                          >
+                            <i class="fas fa-trash"></i>
+                          </el-button>
+                        </div>
+                      </el-option>
+                    </el-select>
+                    <el-button type="success" size="small" @click.stop="saveEdit(bank)" title="Save Bank Selection">
+                      <i class="fas fa-check"></i>
+                    </el-button>
+                    <el-button type="primary" size="small" @click.stop="handleAddBankClick" title="Add New Bank">
+                      <i class="fas fa-plus"></i>
+                    </el-button>
+                    <el-button type="info" size="small" @click.stop="handleEditBankClick" title="Edit Selected Bank" v-if="editingBankAccount.bank">
+                      <i class="fas fa-edit"></i>
+                    </el-button>
+                  </div>
+                  <span v-else>{{ bank.bank_name }}</span>
                 </td>
                 
                 <!-- Account Type -->
                 <td @dblclick="startEdit(bank, 'account_type')" class="editable-cell">
                   <select 
-                    v-if="editingBank && editingBank.id === bank.id && editingField === 'account_type'"
-                    v-model="editingBank.account_type"
+                    v-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'account_type'"
+                    v-model="editingBankAccount.account_type"
                     @blur="saveEdit(bank)"
-                    @change="saveEdit(bank)"
                     class="form-control form-control-sm"
                   >
                     <option value="checking">Checking</option>
@@ -194,8 +221,8 @@
                 <!-- Account Number -->
                 <td @dblclick="startEdit(bank, 'account_number')" class="editable-cell">
                   <input 
-                    v-if="editingBank && editingBank.id === bank.id && editingField === 'account_number'"
-                    v-model="editingBank.account_number"
+                    v-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'account_number'"
+                    v-model="editingBankAccount.account_number"
                     @blur="saveEdit(bank)"
                     @keyup.enter="saveEdit(bank)"
                     @keyup.escape="cancelEdit()"
@@ -206,9 +233,9 @@
                 
                  <!-- Balance -->
                  <td class="font-weight-bold" :class="bank.is_active ? (bank.balance >= 0 ? 'text-success' : 'text-danger') : 'text-muted'">
-                   <div v-if="editingBank && editingBank.id === bank.id && editingField === 'currency'" class="d-flex align-items-center">
+                   <div v-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'currency'" class="d-flex align-items-center">
                      <select 
-                       v-model="editingBank.currency"
+                       v-model="editingBankAccount.currency"
                        @blur="saveEdit(bank)"
                        class="form-control form-control-sm mr-2" 
                        style="width: 80px;"
@@ -221,10 +248,10 @@
                      </select>
                      <span>{{ formatCurrency(bank.balance) }}</span>
                    </div>
-                   <div v-else-if="editingBank && editingBank.id === bank.id && editingField === 'balance'" class="d-flex align-items-center">
+                   <div v-else-if="editingBankAccount && editingBankAccount.id === bank.id && editingField === 'balance'" class="d-flex align-items-center">
                      <span class="mr-1" style="min-width: 20px;">{{ getCurrencySymbol(bank.currency) }}</span>
                      <input 
-                       v-model.number="editingBank.balance"
+                       v-model.number="editingBankAccount.balance"
                        type="number"
                        step="0.01"
                        @blur="saveEdit(bank)"
@@ -240,18 +267,8 @@
                  </td>
                 
                  <!-- Status -->
-                 <td @dblclick="startEdit(bank, 'is_active')" class="editable-cell">
-                   <select 
-                     v-if="editingBank && editingBank.id === bank.id && editingField === 'is_active'"
-                     v-model="editingBank.is_active"
-                     @blur="saveEdit(bank)"
-                     @change="saveEdit(bank)"
-                     class="form-control form-control-sm"
-                   >
-                     <option :value="true">Active</option>
-                     <option :value="false">Inactive</option>
-                   </select>
-                   <span v-else class="badge" :class="bank.is_active ? 'badge-success' : 'badge-secondary'">
+                 <td @dblclick="toggleStatus(bank)" class="editable-cell">
+                   <span class="badge" :class="bank.is_active ? 'badge-success' : 'badge-secondary'">
                      {{ bank.is_active ? 'Active' : 'Inactive' }}
                    </span>
                  </td>
@@ -273,12 +290,54 @@
     <el-dialog
       :title="editingBank ? 'Edit Bank Account' : 'Add Bank Account'"
       v-model="showCreateDialog"
-      width="500px"
+      width="600px"
       @close="resetForm"
     >
       <el-form :model="bankForm" :rules="bankRules" ref="bankFormRef" label-width="120px">
-        <el-form-item label="Bank Name" prop="name">
-          <el-input v-model="bankForm.name" placeholder="e.g., Chase Bank" />
+        <el-form-item label="Bank" prop="bank">
+          <div class="d-flex align-items-center">
+            <el-select 
+              v-model="bankForm.bank" 
+              placeholder="Select a bank" 
+              style="width: 100%; margin-right: 10px; min-width: 200px;"
+              class="bank-select"
+            >
+              <el-option 
+                v-for="bank in availableBanks" 
+                :key="bank.id" 
+                :label="bank.name"
+                :value="bank.id"
+              >
+                <div class="d-flex justify-content-between align-items-center">
+                  <span>{{ bank.name }}</span>
+                  <el-button 
+                    type="danger" 
+                    size="small" 
+                    @click.stop="handleDeleteBankFromDropdown(bank)"
+                    title="Delete Bank"
+                    class="ml-2"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </el-button>
+                </div>
+              </el-option>
+              <el-option v-if="availableBanks.length === 0" disabled>
+                No banks available - click "Add Bank" to create one
+              </el-option>
+            </el-select>
+            <el-button type="primary" size="small" @click="showBankDialog = true" icon="el-icon-plus">
+              Add Bank
+            </el-button>
+            <el-button 
+              v-if="bankForm.bank" 
+              type="info" 
+              size="small" 
+              @click="handleEditBankClick" 
+              title="Edit Selected Bank"
+            >
+              <i class="fas fa-edit"></i>
+            </el-button>
+          </div>
         </el-form-item>
         
         <el-form-item label="Account Name" prop="account_name">
@@ -333,43 +392,86 @@
         </span>
       </template>
      </el-dialog>
+
+    <!-- Create/Edit Bank Dialog -->
+    <el-dialog
+      :title="editingBank ? 'Edit Bank' : 'Add New Bank'"
+      v-model="showBankDialog"
+      width="400px"
+      @close="resetBankForm"
+    >
+      <el-form :model="newBankForm" :rules="bankFormRules" ref="newBankFormRef" label-width="100px">
+        <el-form-item label="Bank Name" prop="name">
+          <el-input v-model="newBankForm.name" placeholder="e.g., Chase Bank" />
+        </el-form-item>
+        
+        <el-form-item label="Bank Code" prop="code">
+          <el-input v-model="newBankForm.code" placeholder="e.g., CHASE" />
+        </el-form-item>
+        
+        <el-form-item label="Country" prop="country">
+          <el-input v-model="newBankForm.country" placeholder="e.g., US" />
+        </el-form-item>
+      </el-form>
+      
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showBankDialog = false">Cancel</el-button>
+          <el-button type="primary" @click="saveNewBank" :loading="savingBank">
+            {{ editingBank ? 'Update Bank' : 'Create Bank' }}
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
    </div>
  </template>
 
 <script>
-import { ref, reactive, onMounted, nextTick, computed } from 'vue'
+import { ref, reactive, onMounted, nextTick, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import bankService from '@/services/bank'
+
 
 export default {
   name: 'WalletView',
   setup() {
     const banks = ref([])
+    const availableBanks = ref([])
     const summary = ref(null)
     const loading = ref(false)
     const saving = ref(false)
+    const savingBank = ref(false)
     const showCreateDialog = ref(false)
-     const editingBank = ref(null)
+    const showBankDialog = ref(false)
+    const editingBankAccount = ref(null)
+    const editingBank = ref(null)
      const editingField = ref(null)
      const originalBankData = ref(null)
      const bankFormRef = ref(null)
-     const sortField = ref('name')
+     const newBankFormRef = ref(null)
+     const sortField = ref('account_name')
      const sortDirection = ref('asc')
-     const showInactiveAccounts = ref(false)
+     const showInactiveAccounts = ref(JSON.parse(localStorage.getItem('showInactiveAccounts') || 'false'))
 
     const bankForm = reactive({
-      name: '',
+      bank: null,
       account_name: '',
       account_type: 'checking',
       account_number: '',
       balance: 0,
-      currency: 'USD',
+      currency: 'IRT',
       is_active: true
     })
 
+    const newBankForm = reactive({
+      name: '',
+      code: '',
+      country: 'Iran'
+    })
+
     const bankRules = {
-      name: [
-        { required: true, message: 'Please enter bank name', trigger: 'blur' }
+      bank: [
+        { required: false, message: 'Please select a bank', trigger: 'change' }
       ],
       account_name: [
         { required: true, message: 'Please enter account name', trigger: 'blur' }
@@ -382,15 +484,29 @@ export default {
       ]
     }
 
+    const bankFormRules = {
+      name: [
+        { required: true, message: 'Please enter bank name', trigger: 'blur' }
+      ],
+      code: [
+        { required: false, message: 'Bank code is optional', trigger: 'blur' }
+      ],
+      country: [
+        { required: true, message: 'Please enter country', trigger: 'blur' }
+      ]
+    }
+
     const loadBanks = async () => {
       loading.value = true
       try {
-        const [banksData, summaryData] = await Promise.all([
-          bankService.getBanks(),
-          bankService.getBankSummary()
+        const [banksData, summaryData, availableBanksData] = await Promise.all([
+          bankService.getBankAccounts(),
+          bankService.getBankSummary(),
+          bankService.getBanks()
         ])
         banks.value = banksData
         summary.value = summaryData
+        availableBanks.value = availableBanksData
       } catch (error) {
         console.error('Error loading banks:', error)
         // Don't show error message if it's a 401 - the interceptor will handle redirect
@@ -410,10 +526,10 @@ export default {
         saving.value = true
 
         if (editingBank.value) {
-          await bankService.updateBank(editingBank.value.id, bankForm)
+          await bankService.updateBankAccount(editingBank.value.id, bankForm)
           ElMessage.success('Bank account updated successfully')
         } else {
-          await bankService.createBank(bankForm)
+          await bankService.createBankAccount(bankForm)
           ElMessage.success('Bank account created successfully')
         }
 
@@ -434,11 +550,11 @@ export default {
 
      const startEdit = (bank, field) => {
        // Cancel any existing edit
-       if (editingBank.value) {
+       if (editingBankAccount.value) {
          cancelEdit()
        }
        
-       editingBank.value = { ...bank }
+       editingBankAccount.value = { ...bank }
        editingField.value = field
        originalBankData.value = { ...bank }
        
@@ -457,14 +573,14 @@ export default {
      }
 
      const saveEdit = async (bank) => {
-       if (!editingBank.value || !editingField.value) return
+       if (!editingBankAccount.value || !editingField.value) return
        
        try {
          const updateData = {
-           [editingField.value]: editingBank.value[editingField.value]
+           [editingField.value]: editingBankAccount.value[editingField.value]
          }
          
-         await bankService.updateBank(bank.id, updateData)
+         await bankService.updateBankAccount(bank.id, updateData)
          
          // Update the bank in the local array
          const bankIndex = banks.value.findIndex(b => b.id === bank.id)
@@ -492,7 +608,7 @@ export default {
      }
 
     const cancelEdit = () => {
-      editingBank.value = null
+      editingBankAccount.value = null
       editingField.value = null
       originalBankData.value = null
     }
@@ -500,7 +616,7 @@ export default {
     const editBank = (bank) => {
       editingBank.value = bank
       Object.assign(bankForm, {
-        name: bank.name,
+        bank: bank.bank,
         account_name: bank.account_name,
         account_type: bank.account_type,
         account_number: bank.account_number,
@@ -523,7 +639,7 @@ export default {
           }
         )
 
-        await bankService.deleteBank(bankId)
+        await bankService.deleteBankAccount(bankId)
         ElMessage.success('Bank account deleted successfully')
         await loadBanks()
       } catch (error) {
@@ -537,16 +653,190 @@ export default {
     const resetForm = () => {
       editingBank.value = null
       Object.assign(bankForm, {
-        name: '',
+        bank: null,
         account_name: '',
         account_type: 'checking',
         account_number: '',
         balance: 0,
-        currency: 'USD',
+        currency: 'IRT',
         is_active: true
       })
       if (bankFormRef.value) {
         bankFormRef.value.resetFields()
+      }
+    }
+
+    const saveNewBank = async () => {
+      if (!newBankFormRef.value) return
+      
+      try {
+        await newBankFormRef.value.validate()
+        savingBank.value = true
+
+        let response
+        if (editingBank.value && editingBank.value.id) {
+          // Editing existing bank
+          response = await bankService.updateBank(editingBank.value.id, newBankForm)
+          ElMessage.success('Bank updated successfully')
+        } else {
+          // Creating new bank
+          response = await bankService.createBank(newBankForm)
+          ElMessage.success('Bank created successfully')
+        }
+        
+        showBankDialog.value = false
+        resetBankForm()
+        
+        // Reload available banks
+        await loadBanks()
+        
+        // If we're in account creation mode, select the bank
+        if (showCreateDialog.value && response.id) {
+          bankForm.bank = response.id
+        }
+        
+        // If we're editing a bank account and created a new bank, select it
+        if (editingBankAccount.value && response.id) {
+          editingBankAccount.value.bank = response.id
+        }
+        
+      } catch (error) {
+        if (error.response?.data) {
+          ElMessage.error(error.response.data.detail || 'Failed to save bank')
+        } else {
+          ElMessage.error('Failed to save bank')
+        }
+        console.error('Error saving bank:', error)
+      } finally {
+        savingBank.value = false
+      }
+    }
+
+    const resetBankForm = () => {
+      Object.assign(newBankForm, {
+        name: '',
+        code: '',
+        country: 'Iran'
+      })
+      editingBank.value = null
+      if (newBankFormRef.value) {
+        newBankFormRef.value.resetFields()
+      }
+    }
+
+
+    const toggleStatus = async (bank) => {
+      try {
+        const newStatus = !bank.is_active
+        await bankService.updateBankAccount(bank.id, { is_active: newStatus })
+        
+        // Update the bank in the local array
+        const bankIndex = banks.value.findIndex(b => b.id === bank.id)
+        if (bankIndex !== -1) {
+          banks.value[bankIndex].is_active = newStatus
+        }
+        
+        ElMessage.success(`Account ${newStatus ? 'activated' : 'deactivated'} successfully`)
+      } catch (error) {
+        console.error('Error toggling status:', error)
+        ElMessage.error('Failed to update account status')
+      }
+    }
+
+    const editBankDetails = (bank) => {
+      // Set the bank form to edit mode
+      Object.assign(newBankForm, {
+        name: bank.name,
+        code: bank.code,
+        country: bank.country
+      })
+      editingBank.value = bank
+      showBankDialog.value = true
+    }
+
+    const editSelectedBank = () => {
+      if (editingBankAccount.value && editingBankAccount.value.bank) {
+        const selectedBank = availableBanks.value.find(bank => bank.id === editingBankAccount.value.bank)
+        if (selectedBank) {
+          editBankDetails(selectedBank)
+        }
+      }
+    }
+
+    const handleAddBankClick = () => {
+      editingBank.value = null  // Clear editing state for new bank
+      showBankDialog.value = true
+    }
+
+    const handleEditBankClick = () => {
+      editSelectedBank()
+    }
+
+    const handleDeleteBankFromDropdown = async (bankToDelete) => {
+      // Check if this bank is used by any accounts
+      const accountsUsingBank = banks.value.filter(account => account.bank === bankToDelete.id)
+      
+      // Check if it's only used by the current account being edited
+      const isOnlyUsedByCurrentAccount = accountsUsingBank.length === 1 && 
+        editingBankAccount.value && 
+        accountsUsingBank[0].id === editingBankAccount.value.id
+      
+      let confirmMessage = `Are you sure you want to delete "${bankToDelete.name}"?`
+      
+      if (accountsUsingBank.length > 0 && !isOnlyUsedByCurrentAccount) {
+        confirmMessage += `\n\nWARNING: This bank is currently used by ${accountsUsingBank.length} account(s):\n`
+        accountsUsingBank.forEach(account => {
+          confirmMessage += `• ${account.account_name}\n`
+        })
+        confirmMessage += `\nYou must change these accounts to use a different bank before you can delete this bank.`
+        
+        ElMessageBox.alert(confirmMessage, 'Cannot Delete Bank', {
+          confirmButtonText: 'OK',
+          type: 'warning'
+        })
+        return
+      }
+      
+      if (isOnlyUsedByCurrentAccount) {
+        confirmMessage += `\n\nThis bank is only used by the current account. After deletion, the account will be switched to the first available bank.`
+      }
+      
+      try {
+        await ElMessageBox.confirm(
+          confirmMessage,
+          'Delete Bank',
+          {
+            confirmButtonText: 'Delete',
+            cancelButtonText: 'Cancel',
+            type: 'warning',
+            confirmButtonClass: 'el-button--danger'
+          }
+        )
+        
+        // Delete the bank
+        await bankService.deleteBank(bankToDelete.id)
+        ElMessage.success('Bank deleted successfully')
+        
+        // Reload available banks to get updated list from backend
+        await loadBanks()
+        
+        // Handle bank selection after deletion
+        if (editingBankAccount.value && editingBankAccount.value.bank === bankToDelete.id) {
+          if (isOnlyUsedByCurrentAccount && availableBanks.value.length > 0) {
+            // Auto-select the first available bank
+            editingBankAccount.value.bank = availableBanks.value[0].id
+            ElMessage.info(`Account switched to ${availableBanks.value[0].name}`)
+          } else {
+            // Clear the bank selection
+            editingBankAccount.value.bank = null
+          }
+        }
+        
+      } catch (error) {
+        if (error !== 'cancel') {
+          console.error('Error deleting bank:', error)
+          ElMessage.error('Failed to delete bank')
+        }
       }
     }
 
@@ -667,28 +957,48 @@ export default {
       })
     })
 
-    onMounted(() => {
-      loadBanks()
-    })
+     // Watch for changes in showInactiveAccounts and save to localStorage
+     watch(showInactiveAccounts, (newValue) => {
+       localStorage.setItem('showInactiveAccounts', JSON.stringify(newValue))
+     })
+
+     onMounted(() => {
+       loadBanks()
+     })
 
      return {
        banks,
+       availableBanks,
        sortedBanks,
        summary,
        getSummaryDisplay,
        loading,
        saving,
+       savingBank,
        showCreateDialog,
+       showBankDialog,
+       editingBankAccount,
        editingBank,
        editingField,
        sortField,
        sortDirection,
        showInactiveAccounts,
        bankForm,
+       newBankForm,
        bankFormRef,
+       newBankFormRef,
        bankRules,
+       bankFormRules,
        loadBanks,
        saveBank,
+       saveNewBank,
+       resetBankForm,
+       toggleStatus,
+       editBankDetails,
+       editSelectedBank,
+       handleAddBankClick,
+       handleEditBankClick,
+       handleDeleteBankFromDropdown,
        startEdit,
        saveEdit,
        cancelEdit,
@@ -794,5 +1104,27 @@ export default {
 
  .balance-value:hover {
    background-color: #e8f5e8;
+ }
+
+ /* Bank select styling */
+ .bank-select .el-input__inner {
+   min-width: 200px;
+   width: 100%;
+ }
+
+ .bank-select .el-input {
+   width: 100%;
+ }
+
+ /* Make buttons thinner and square */
+ .el-button--small {
+   padding: 4px 8px !important;
+   min-width: 28px !important;
+   height: 28px !important;
+   border-radius: 4px !important;
+ }
+
+ .el-button--small .el-icon {
+   font-size: 12px !important;
  }
  </style>

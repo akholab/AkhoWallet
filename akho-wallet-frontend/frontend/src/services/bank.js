@@ -39,7 +39,7 @@ bankApi.interceptors.response.use(
 )
 
 export const bankService = {
-  // Get all banks for the current user
+  // Get all banks (financial institutions)
   async getBanks() {
     try {
       const response = await bankApi.get('/banks/')
@@ -50,18 +50,7 @@ export const bankService = {
     }
   },
 
-  // Get a specific bank by ID
-  async getBank(id) {
-    try {
-      const response = await bankApi.get(`/banks/${id}/`)
-      return response.data
-    } catch (error) {
-      console.error('Error fetching bank:', error)
-      throw error
-    }
-  },
-
-  // Create a new bank account
+  // Create a new bank
   async createBank(bankData) {
     try {
       const response = await bankApi.post('/banks/', bankData)
@@ -72,7 +61,7 @@ export const bankService = {
     }
   },
 
-  // Update a bank account
+  // Update an existing bank
   async updateBank(id, bankData) {
     try {
       const response = await bankApi.patch(`/banks/${id}/`, bankData)
@@ -83,7 +72,7 @@ export const bankService = {
     }
   },
 
-  // Delete a bank account (soft delete)
+  // Delete a bank
   async deleteBank(id) {
     try {
       const response = await bankApi.delete(`/banks/${id}/`)
@@ -94,10 +83,65 @@ export const bankService = {
     }
   },
 
-  // Get bank summary statistics
+  // Get all bank accounts for the current user
+  async getBankAccounts() {
+    try {
+      const response = await bankApi.get('/bank-accounts/')
+      return response.data
+    } catch (error) {
+      console.error('Error fetching bank accounts:', error)
+      throw error
+    }
+  },
+
+  // Get a specific bank account by ID
+  async getBankAccount(id) {
+    try {
+      const response = await bankApi.get(`/bank-accounts/${id}/`)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching bank account:', error)
+      throw error
+    }
+  },
+
+  // Create a new bank account
+  async createBankAccount(bankAccountData) {
+    try {
+      const response = await bankApi.post('/bank-accounts/', bankAccountData)
+      return response.data
+    } catch (error) {
+      console.error('Error creating bank account:', error)
+      throw error
+    }
+  },
+
+  // Update a bank account
+  async updateBankAccount(id, bankAccountData) {
+    try {
+      const response = await bankApi.patch(`/bank-accounts/${id}/`, bankAccountData)
+      return response.data
+    } catch (error) {
+      console.error('Error updating bank account:', error)
+      throw error
+    }
+  },
+
+  // Delete a bank account (soft delete)
+  async deleteBankAccount(id) {
+    try {
+      const response = await bankApi.delete(`/bank-accounts/${id}/`)
+      return response.data
+    } catch (error) {
+      console.error('Error deleting bank account:', error)
+      throw error
+    }
+  },
+
+  // Get bank account summary statistics
   async getBankSummary() {
     try {
-      const response = await bankApi.get('/banks/summary/')
+      const response = await bankApi.get('/bank-accounts/summary/')
       return response.data
     } catch (error) {
       console.error('Error fetching bank summary:', error)
