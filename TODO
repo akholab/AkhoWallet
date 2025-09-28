@@ -1,7 +1,6 @@
 TODO:
 - wallets:
-    - remove null=true and blank=true for bank relatedfield
-    - make the bank account creation and editing prettier
+    - fix input fields in bank account creation and editing
     - make the bank account deletion prettier
     - make the bank account deletion errors prettier
     - transactions

@@ -1,0 +1,696 @@
+/* AkhoWallet Design System */
+/* Global Modal and Form Design Standards */
+
+/* Fix ResizeObserver loop error */
+.ResizeObserver {
+  overflow: hidden;
+}
+
+/* Prevent ResizeObserver loop errors */
+.el-select-dropdown,
+.el-popper {
+  overflow: hidden;
+}
+
+/* Comprehensive ResizeObserver fixes */
+.akho-modal,
+.akho-modal * {
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+/* Prevent ResizeObserver loops in Element Plus components */
+.el-select,
+.el-input,
+.el-form-item,
+.el-dialog,
+.el-dialog__body,
+.el-dialog__content {
+  contain: layout;
+  transform: translateZ(0);
+}
+
+/* Disable ResizeObserver for specific components */
+.el-select-dropdown,
+.el-popper,
+.el-select-dropdown__wrap,
+.el-select-dropdown__list {
+  contain: layout;
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+/* Aggressive ResizeObserver prevention */
+.el-select,
+.el-input,
+.el-form-item,
+.el-dialog,
+.el-dialog__body,
+.el-dialog__content,
+.akho-modal,
+.akho-modal * {
+  contain: layout style paint;
+  transform: translateZ(0);
+  will-change: auto;
+}
+
+/* Prevent any ResizeObserver triggers */
+.el-select-dropdown,
+.el-popper,
+.el-select-dropdown__wrap,
+.el-select-dropdown__list,
+.el-select-dropdown__item {
+  contain: layout style paint;
+  transform: translateZ(0);
+  will-change: auto;
+  overflow: hidden;
+}
+
+/* Fix ResizeObserver issues in modals */
+.akho-modal .el-select {
+  contain: layout;
+}
+
+.akho-modal .el-select-dropdown {
+  contain: layout;
+  will-change: auto;
+  z-index: 3000 !important;
+}
+
+/* Prevent ResizeObserver loop in select components */
+.el-select-dropdown__wrap {
+  overflow: hidden;
+}
+
+.el-select-dropdown__list {
+  overflow: hidden;
+}
+
+/* Fix z-index issues for dropdowns in modals */
+.akho-modal .el-select-dropdown,
+.akho-modal .el-popper,
+.akho-modal .el-select-dropdown__wrap {
+  z-index: 3000 !important;
+}
+
+/* Ensure dropdowns appear above modal content */
+.el-dialog__wrapper {
+  z-index: 2000;
+}
+
+.el-dialog {
+  z-index: 2001;
+}
+
+.el-select-dropdown {
+  z-index: 3000 !important;
+}
+
+.el-popper {
+  z-index: 3000 !important;
+}
+
+/* Additional z-index fixes for all dropdown types */
+.el-select-dropdown,
+.el-date-picker,
+.el-time-picker,
+.el-cascader-panel,
+.el-autocomplete-suggestion {
+  z-index: 3000 !important;
+}
+
+/* Ensure dropdowns are always on top */
+.el-select-dropdown__wrap,
+.el-popper__arrow,
+.el-popper__content {
+  z-index: 3000 !important;
+}
+
+/* Fix for Element Plus v2.4+ */
+.el-overlay {
+  z-index: 2000;
+}
+
+.el-overlay-dialog {
+  z-index: 2001;
+}
+
+/* Global z-index fix for all Element Plus components */
+[data-popper-placement] {
+  z-index: 3000 !important;
+}
+
+/* Ensure all dropdowns appear above modals */
+body .el-select-dropdown,
+body .el-popper,
+body .el-date-picker,
+body .el-time-picker,
+body .el-cascader-panel,
+body .el-autocomplete-suggestion {
+  z-index: 3000 !important;
+}
+
+/* Removed duplicate rules - using main form rules below */
+
+/* ===========================================
+   MODAL DESIGN SYSTEM
+   =========================================== */
+
+/* Base Modal Styles */
+.akho-modal {
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.akho-modal .el-dialog__header {
+  padding: 0;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.akho-modal .el-dialog__body {
+  padding: 0;
+}
+
+.akho-modal .el-dialog__footer {
+  padding: 12px 20px;
+  border-top: 1px solid #e4e7ed;
+  background-color: #fafafa;
+}
+
+/* Modal Header */
+.akho-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+}
+
+.akho-modal-header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.akho-modal-header-icon {
+  font-size: 20px;
+  color: white;
+}
+
+.akho-modal-header h4 {
+  margin: 0;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.akho-modal-close-button {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.akho-modal-close-button:hover {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Modal Content */
+.akho-modal-content {
+  padding: 12px;
+  max-height: none;
+  overflow: hidden;
+}
+
+/* ===========================================
+   FORM SECTION SYSTEM
+   =========================================== */
+
+.akho-form-section {
+  margin-bottom: 12px;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: #fafbfc;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.akho-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #e4e7ed;
+}
+
+.akho-section-icon {
+  font-size: 16px;
+  color: #409eff;
+}
+
+.akho-section-title {
+  margin: 0;
+  color: #303133;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* ===========================================
+   FORM ENHANCEMENTS
+   =========================================== */
+
+.akho-form .el-form-item {
+  margin-bottom: 12px;
+}
+
+/* Fix form item content display */
+.akho-form .el-form-item__content {
+  line-height: 1.5;
+}
+
+.akho-form .el-form-item__content .el-input,
+.akho-form .el-form-item__content .el-select,
+.akho-form .el-form-item__content .el-input-number {
+  width: 100%;
+}
+
+/* Ensure proper text display in all input types */
+.akho-form .el-input,
+.akho-form .el-select,
+.akho-form .el-input-number {
+  line-height: 1.5;
+}
+
+.akho-form .el-input .el-input__wrapper,
+.akho-form .el-select .el-input__wrapper,
+.akho-form .el-input-number .el-input__wrapper {
+  display: block;
+  min-height: 32px;
+}
+
+.akho-form .el-form-item__label {
+  font-weight: 600;
+  color: #606266;
+  line-height: 1.5;
+}
+
+.akho-form .el-input__wrapper,
+.akho-form .el-input .el-input__wrapper,
+.akho-form .el-select .el-input__wrapper {
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+  padding: 0;
+  min-height: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.akho-form .el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px #c0c4cc inset;
+}
+
+.akho-form .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px #409eff inset;
+}
+
+/* Fix input text display - more specific rules */
+.akho-form .el-input__inner,
+.akho-form .el-input .el-input__inner {
+  padding: 8px 12px;
+  height: 32px;
+  line-height: 1.2;
+  font-size: 14px;
+  color: #303133;
+  background: transparent;
+  border: none;
+  outline: none;
+  display: block;
+  box-sizing: border-box;
+}
+
+/* Special handling for select input inner */
+.akho-form .el-select .el-input__inner {
+  padding: 8px 12px;
+  height: 32px;
+  line-height: 1.2;
+  font-size: 14px;
+  color: #303133;
+  background: transparent;
+  border: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.akho-form .el-input__inner::placeholder {
+  color: #c0c4cc;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* Fix selected value display in select inputs */
+.akho-form .el-select .el-input__inner,
+.akho-form .el-select .el-input__inner > span {
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* Fix select input value positioning */
+.akho-form .el-select .el-input__inner .el-input__suffix {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* Removed duplicate - using main input rules above */
+
+.akho-form .el-select .el-input__wrapper {
+  border-radius: 6px;
+  padding: 0;
+  min-height: 32px;
+}
+
+.akho-form .el-input-number .el-input__wrapper {
+  border-radius: 6px;
+  padding: 0;
+  min-height: 32px;
+}
+
+/* Fix input number text display */
+.akho-form .el-input-number .el-input__inner {
+  padding: 8px 12px;
+  height: 32px;
+  line-height: 1.5;
+  font-size: 14px;
+  color: #303133;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+}
+
+.akho-form .el-input-number .el-input__inner::placeholder {
+  color: #c0c4cc;
+  font-size: 14px;
+}
+
+.akho-form .el-row {
+  margin: 0 -10px;
+}
+
+.akho-form .el-col {
+  padding: 0 10px;
+}
+
+/* ===========================================
+   BUTTON SYSTEM
+   =========================================== */
+
+.akho-button-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.akho-button {
+  flex: 1;
+  min-width: 120px;
+  height: 32px;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.akho-button-primary {
+  background: linear-gradient(135deg, #409eff 0%, #337ecc 100%);
+  border: none;
+  color: white;
+}
+
+.akho-button-primary:hover {
+  background: linear-gradient(135deg, #337ecc 0%, #2b6cb0 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.akho-button-secondary {
+  background: #f5f7fa;
+  border: 1px solid #dcdfe6;
+  color: #606266;
+}
+
+.akho-button-secondary:hover {
+  background: #ecf5ff;
+  border-color: #409eff;
+  color: #409eff;
+}
+
+/* ===========================================
+   SWITCH ENHANCEMENTS
+   =========================================== */
+
+.akho-switch-container {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.akho-form .el-switch__label {
+  font-weight: 500;
+}
+
+/* ===========================================
+   SELECT ENHANCEMENTS
+   =========================================== */
+
+.akho-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.akho-select-option-icon {
+  color: #409eff;
+  font-size: 14px;
+}
+
+.akho-select-option-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.akho-select-option-action {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+.akho-select-option-action:hover {
+  opacity: 1;
+}
+
+.akho-no-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #909399;
+  font-style: italic;
+}
+
+/* ===========================================
+   CURRENCY OPTIONS
+   =========================================== */
+
+.akho-currency-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* ===========================================
+   DIALOG FOOTER
+   =========================================== */
+
+.akho-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.akho-save-button {
+  min-width: 140px;
+}
+
+/* ===========================================
+   RESPONSIVE DESIGN
+   =========================================== */
+
+@media (max-width: 768px) {
+  .akho-modal .el-dialog {
+    width: 95% !important;
+    margin: 0 auto;
+  }
+  
+  .akho-modal-content {
+    padding: 8px;
+    max-height: 60vh;
+  }
+  
+  .akho-form-section {
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  
+  .akho-button-group {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .akho-button {
+    width: 100%;
+    height: 40px;
+  }
+  
+  .akho-form .el-row {
+    margin: 0;
+  }
+  
+  .akho-form .el-col {
+    padding: 0;
+    margin-bottom: 12px;
+  }
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+
+.akho-modal .el-dialog {
+  animation: akhoDialogFadeIn 0.3s ease-out;
+}
+
+@keyframes akhoDialogFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.akho-form-section {
+  animation: akhoSectionSlideIn 0.4s ease-out;
+}
+
+@keyframes akhoSectionSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===========================================
+   UTILITY CLASSES
+   =========================================== */
+
+.akho-text-center {
+  text-align: center;
+}
+
+.akho-text-right {
+  text-align: right;
+}
+
+.akho-text-left {
+  text-align: left;
+}
+
+.akho-mb-0 { margin-bottom: 0; }
+.akho-mb-1 { margin-bottom: 4px; }
+.akho-mb-2 { margin-bottom: 8px; }
+.akho-mb-3 { margin-bottom: 12px; }
+.akho-mb-4 { margin-bottom: 16px; }
+
+.akho-mt-0 { margin-top: 0; }
+.akho-mt-1 { margin-top: 4px; }
+.akho-mt-2 { margin-top: 8px; }
+.akho-mt-3 { margin-top: 12px; }
+.akho-mt-4 { margin-top: 16px; }
+
+.akho-p-0 { padding: 0; }
+.akho-p-1 { padding: 4px; }
+.akho-p-2 { padding: 8px; }
+.akho-p-3 { padding: 12px; }
+.akho-p-4 { padding: 16px; }
+
+/* ===========================================
+   COLOR SYSTEM
+   =========================================== */
+
+:root {
+  --akho-primary: #409eff;
+  --akho-primary-dark: #337ecc;
+  --akho-primary-light: #ecf5ff;
+  --akho-success: #67c23a;
+  --akho-warning: #e6a23c;
+  --akho-danger: #f56c6c;
+  --akho-info: #909399;
+  --akho-text-primary: #303133;
+  --akho-text-regular: #606266;
+  --akho-text-secondary: #909399;
+  --akho-text-placeholder: #c0c4cc;
+  --akho-border-base: #dcdfe6;
+  --akho-border-light: #e4e7ed;
+  --akho-border-lighter: #ebeef5;
+  --akho-border-extra-light: #f2f6fc;
+  --akho-bg-base: #f5f7fa;
+  --akho-bg-light: #fafbfc;
+  --akho-bg-lighter: #ffffff;
+}
+
+/* ===========================================
+   GRADIENT SYSTEM
+   =========================================== */
+
+.akho-gradient-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.akho-gradient-success {
+  background: linear-gradient(135deg, #67c23a 0%, #529b2e 100%);
+}
+
+.akho-gradient-warning {
+  background: linear-gradient(135deg, #e6a23c 0%, #d4941e 100%);
+}
+
+.akho-gradient-danger {
+  background: linear-gradient(135deg, #f56c6c 0%, #f23030 100%);
+}
+
+.akho-gradient-info {
+  background: linear-gradient(135deg, #909399 0%, #73767a 100%);
+}

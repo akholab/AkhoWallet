@@ -286,141 +286,357 @@
       </div>
     </div>
 
-    <!-- Create/Edit Bank Dialog -->
+    <!-- Create/Edit Bank Account Dialog -->
     <el-dialog
-      :title="editingBank ? 'Edit Bank Account' : 'Add Bank Account'"
       v-model="showCreateDialog"
-      width="600px"
+      width="700px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
       @close="resetForm"
+      class="akho-modal"
+      :show-close="false"
     >
-      <el-form :model="bankForm" :rules="bankRules" ref="bankFormRef" label-width="120px">
-        <el-form-item label="Bank" prop="bank">
-          <div class="d-flex align-items-center">
-            <el-select 
-              v-model="bankForm.bank" 
-              placeholder="Select a bank" 
-              style="width: 100%; margin-right: 10px; min-width: 200px;"
-              class="bank-select"
-            >
-              <el-option 
-                v-for="bank in availableBanks" 
-                :key="bank.id" 
-                :label="bank.name"
-                :value="bank.id"
-              >
-                <div class="d-flex justify-content-between align-items-center">
-                  <span>{{ bank.name }}</span>
-                  <el-button 
-                    type="danger" 
-                    size="small" 
-                    @click.stop="handleDeleteBankFromDropdown(bank)"
-                    title="Delete Bank"
-                    class="ml-2"
+      <template #header="{ close, titleId, titleClass }">
+        <div class="akho-modal-header">
+          <div class="akho-modal-header-content">
+            <i class="fas fa-wallet akho-modal-header-icon"></i>
+            <h4 :id="titleId" :class="titleClass">
+              {{ editingBank ? 'Edit Bank Account' : 'Add New Bank Account' }}
+            </h4>
+          </div>
+          <el-button 
+            type="danger" 
+            circle 
+            size="small" 
+            @click="close"
+            class="akho-modal-close-button"
+          >
+            <i class="fas fa-times"></i>
+          </el-button>
+        </div>
+      </template>
+
+      <div class="akho-modal-content" style="contain: layout;">
+        <el-form 
+          :model="bankForm" 
+          :rules="bankRules" 
+          ref="bankFormRef" 
+          label-width="140px"
+          label-position="left"
+          size="default"
+          class="akho-form"
+          style="contain: layout;"
+        >
+          <!-- Bank Selection Section -->
+          <div class="akho-form-section">
+            <div class="akho-section-header">
+              <i class="fas fa-university akho-section-icon"></i>
+              <h5 class="akho-section-title">Bank Information</h5>
+            </div>
+            
+            <el-form-item label="Bank" prop="bank" class="bank-selection-item">
+              <div class="bank-selection-container">
+                <el-select 
+                  v-model="bankForm.bank" 
+                  placeholder="Select a bank" 
+                  class="bank-select"
+                  filterable
+                  clearable
+                  :teleported="true"
+                  :popper-options="{
+                    modifiers: [
+                      {
+                        name: 'preventOverflow',
+                        options: {
+                          boundary: 'viewport'
+                        }
+                      }
+                    ]
+                  }"
+                >
+                  <el-option 
+                    v-for="bank in availableBanks" 
+                    :key="bank.id" 
+                    :label="bank.name"
+                    :value="bank.id"
                   >
-                    <i class="fas fa-trash"></i>
+                    <div class="bank-option">
+                      <i class="fas fa-university bank-option-icon"></i>
+                      <span class="bank-option-name">{{ bank.name }}</span>
+                      <el-button 
+                        type="danger" 
+                        size="small" 
+                        circle
+                        @click.stop="handleDeleteBankFromDropdown(bank)"
+                        title="Delete Bank"
+                        class="bank-delete-btn"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </el-button>
+                    </div>
+                  </el-option>
+                  <el-option v-if="availableBanks.length === 0" disabled>
+                    <div class="no-banks-option">
+                      <i class="fas fa-exclamation-triangle"></i>
+                      No banks available - click "Add Bank" to create one
+                    </div>
+                  </el-option>
+                </el-select>
+                
+                <div class="bank-actions">
+                  <el-button 
+                    type="primary" 
+                    @click="showBankDialog = true" 
+                    class="add-bank-btn"
+                  >
+                    <i class="fas fa-plus"></i>
+                    Add Bank
+                  </el-button>
+                  <el-button 
+                    v-if="bankForm.bank" 
+                    type="info" 
+                    @click="handleEditBankClick" 
+                    title="Edit Selected Bank"
+                    class="edit-bank-btn"
+                  >
+                    <i class="fas fa-edit"></i>
+                    Edit
                   </el-button>
                 </div>
-              </el-option>
-              <el-option v-if="availableBanks.length === 0" disabled>
-                No banks available - click "Add Bank" to create one
-              </el-option>
-            </el-select>
-            <el-button type="primary" size="small" @click="showBankDialog = true" icon="el-icon-plus">
-              Add Bank
-            </el-button>
-            <el-button 
-              v-if="bankForm.bank" 
-              type="info" 
-              size="small" 
-              @click="handleEditBankClick" 
-              title="Edit Selected Bank"
-            >
-              <i class="fas fa-edit"></i>
-            </el-button>
+              </div>
+            </el-form-item>
           </div>
-        </el-form-item>
-        
-        <el-form-item label="Account Name" prop="account_name">
-          <el-input v-model="bankForm.account_name" placeholder="e.g., My Checking" />
-        </el-form-item>
-        
-        <el-form-item label="Account Type" prop="account_type">
-          <el-select v-model="bankForm.account_type" placeholder="Select account type" style="width: 100%">
-            <el-option label="Checking" value="checking" />
-            <el-option label="Savings" value="savings" />
-            <el-option label="Credit Card" value="credit" />
-            <el-option label="Investment" value="investment" />
-            <el-option label="Other" value="other" />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="Account Number" prop="account_number">
-          <el-input v-model="bankForm.account_number" placeholder="Last 4 digits or full number" />
-        </el-form-item>
-        
-        <el-form-item label="Balance" prop="balance">
-          <el-input-number
-            v-model="bankForm.balance"
-            :precision="2"
-            :step="0.01"
-            placeholder="0.00"
-            style="width: 100%"
-          />
-        </el-form-item>
-        
-        <el-form-item label="Currency" prop="currency">
-          <el-select v-model="bankForm.currency" placeholder="Select currency" style="width: 100%">
-            <el-option label="USD" value="USD" />
-            <el-option label="EUR" value="EUR" />
-            <el-option label="GBP" value="GBP" />
-            <el-option label="IRR (Iranian Rial)" value="IRR" />
-            <el-option label="IRT (Iranian Toman)" value="IRT" />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="Status">
-          <el-switch v-model="bankForm.is_active" active-text="Active" inactive-text="Inactive" />
-        </el-form-item>
-      </el-form>
+
+          <!-- Account Details Section -->
+          <div class="akho-form-section">
+            <div class="akho-section-header">
+              <i class="fas fa-credit-card akho-section-icon"></i>
+              <h5 class="akho-section-title">Account Details</h5>
+            </div>
+            
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="Account Name" prop="account_name">
+                  <el-input 
+                    v-model="bankForm.account_name" 
+                    placeholder="e.g., My Checking Account"
+                    clearable
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="Account Type" prop="account_type">
+                  <el-select 
+                    v-model="bankForm.account_type" 
+                    placeholder="Select account type" 
+                    style="width: 100%" 
+                    clearable
+                    :teleported="true"
+                  >
+                    <el-option label="Checking" value="checking">
+                      <i class="fas fa-money-check-alt"></i> Checking
+                    </el-option>
+                    <el-option label="Savings" value="savings">
+                      <i class="fas fa-piggy-bank"></i> Savings
+                    </el-option>
+                    <el-option label="Credit Card" value="credit">
+                      <i class="fas fa-credit-card"></i> Credit Card
+                    </el-option>
+                    <el-option label="Investment" value="investment">
+                      <i class="fas fa-chart-line"></i> Investment
+                    </el-option>
+                    <el-option label="Other" value="other">
+                      <i class="fas fa-wallet"></i> Other
+                    </el-option>
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="Account Number" prop="account_number">
+                  <el-input 
+                    v-model="bankForm.account_number" 
+                    placeholder="Last 4 digits or full number"
+                    clearable
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="Status">
+                  <div class="switch-container">
+                    <el-switch 
+                      v-model="bankForm.is_active" 
+                      active-text="Active" 
+                      inactive-text="Inactive"
+                      active-color="#67C23A"
+                      inactive-color="#F56C6C"
+                    />
+                  </div>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </div>
+
+          <!-- Financial Information Section -->
+          <div class="akho-form-section">
+            <div class="akho-section-header">
+              <i class="fas fa-dollar-sign akho-section-icon"></i>
+              <h5 class="akho-section-title">Financial Information</h5>
+            </div>
+            
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="Balance" prop="balance">
+                  <el-input-number
+                    v-model="bankForm.balance"
+                    :precision="2"
+                    :step="0.01"
+                    placeholder="0.00"
+                    style="width: 100%"
+                    controls-position="right"
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="Currency" prop="currency">
+                  <el-select 
+                    v-model="bankForm.currency" 
+                    placeholder="Select currency" 
+                    style="width: 100%"
+                    :teleported="true"
+                  >
+                    <el-option label="USD - US Dollar" value="USD">
+                      <span class="currency-option">🇺🇸 USD</span>
+                    </el-option>
+                    <el-option label="EUR - Euro" value="EUR">
+                      <span class="currency-option">🇪🇺 EUR</span>
+                    </el-option>
+                    <el-option label="GBP - British Pound" value="GBP">
+                      <span class="currency-option">🇬🇧 GBP</span>
+                    </el-option>
+                    <el-option label="IRR - Iranian Rial" value="IRR">
+                      <span class="currency-option">🇮🇷 IRR</span>
+                    </el-option>
+                    <el-option label="IRT - Iranian Toman" value="IRT">
+                      <span class="currency-option">🇮🇷 IRT</span>
+                    </el-option>
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </div>
+        </el-form>
+      </div>
       
       <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="showCreateDialog = false">Cancel</el-button>
-          <el-button type="primary" @click="saveBank" :loading="saving">
-            {{ editingBank ? 'Update' : 'Create' }}
+        <div class="akho-dialog-footer">
+          <el-button @click="showCreateDialog = false" size="default">
+            <i class="fas fa-times"></i>
+            Cancel
           </el-button>
-        </span>
+          <el-button 
+            type="primary" 
+            @click="saveBank" 
+            :loading="saving"
+            size="default"
+            class="akho-save-button"
+          >
+            <i class="fas fa-save" v-if="!saving"></i>
+            {{ editingBank ? 'Update Account' : 'Create Account' }}
+          </el-button>
+        </div>
       </template>
-     </el-dialog>
+    </el-dialog>
 
     <!-- Create/Edit Bank Dialog -->
     <el-dialog
-      :title="editingBank ? 'Edit Bank' : 'Add New Bank'"
       v-model="showBankDialog"
-      width="400px"
+      width="500px"
+      :close-on-click-modal="false"
       @close="resetBankForm"
+      class="akho-modal"
+      :show-close="false"
     >
-      <el-form :model="newBankForm" :rules="bankFormRules" ref="newBankFormRef" label-width="100px">
-        <el-form-item label="Bank Name" prop="name">
-          <el-input v-model="newBankForm.name" placeholder="e.g., Chase Bank" />
-        </el-form-item>
-        
-        <el-form-item label="Bank Code" prop="code">
-          <el-input v-model="newBankForm.code" placeholder="e.g., CHASE" />
-        </el-form-item>
-        
-        <el-form-item label="Country" prop="country">
-          <el-input v-model="newBankForm.country" placeholder="e.g., US" />
-        </el-form-item>
-      </el-form>
+      <template #header="{ close, titleId, titleClass }">
+        <div class="akho-modal-header">
+          <div class="akho-modal-header-content">
+            <i class="fas fa-university akho-modal-header-icon"></i>
+            <h4 :id="titleId" :class="titleClass">
+              {{ editingBank ? 'Edit Bank' : 'Add New Bank' }}
+            </h4>
+          </div>
+          <el-button 
+            type="danger" 
+            circle 
+            size="small" 
+            @click="close"
+            class="akho-modal-close-button"
+          >
+            <i class="fas fa-times"></i>
+          </el-button>
+        </div>
+      </template>
+
+      <div class="akho-modal-content" style="contain: layout;">
+        <el-form 
+          :model="newBankForm" 
+          :rules="bankFormRules" 
+          ref="newBankFormRef" 
+          label-width="120px"
+          label-position="left"
+          size="default"
+          class="akho-form"
+          style="contain: layout;"
+        >
+          <div class="akho-form-section">
+            <div class="akho-section-header">
+              <i class="fas fa-building akho-section-icon"></i>
+              <h5 class="akho-section-title">Bank Information</h5>
+            </div>
+            
+            <el-form-item label="Bank Name" prop="name">
+              <el-input 
+                v-model="newBankForm.name" 
+                placeholder="e.g., Chase Bank"
+              />
+            </el-form-item>
+            
+            <el-form-item label="Bank Code" prop="code">
+              <el-input 
+                v-model="newBankForm.code" 
+                placeholder="e.g., CHASE"
+              />
+            </el-form-item>
+            
+            <el-form-item label="Country" prop="country">
+              <el-input 
+                v-model="newBankForm.country" 
+                placeholder="e.g., US"
+              />
+            </el-form-item>
+          </div>
+        </el-form>
+      </div>
       
       <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="showBankDialog = false">Cancel</el-button>
-          <el-button type="primary" @click="saveNewBank" :loading="savingBank">
+        <div class="akho-dialog-footer">
+          <el-button @click="showBankDialog = false" size="default">
+            <i class="fas fa-times"></i>
+            Cancel
+          </el-button>
+          <el-button 
+            type="primary" 
+            @click="saveNewBank" 
+            :loading="savingBank"
+            size="default"
+            class="akho-save-button"
+          >
+            <i class="fas fa-save" v-if="!savingBank"></i>
             {{ editingBank ? 'Update Bank' : 'Create Bank' }}
           </el-button>
-        </span>
+        </div>
       </template>
     </el-dialog>
    </div>
@@ -471,7 +687,7 @@ export default {
 
     const bankRules = {
       bank: [
-        { required: false, message: 'Please select a bank', trigger: 'change' }
+        { required: true, message: 'Please select a bank', trigger: 'change' }
       ],
       account_name: [
         { required: true, message: 'Please enter account name', trigger: 'blur' }
@@ -1126,5 +1342,330 @@ export default {
 
  .el-button--small .el-icon {
    font-size: 12px !important;
+ }
+
+ /* Bank Account Dialog Styles */
+ .bank-account-dialog .el-dialog__header {
+   padding: 0;
+   border-bottom: 1px solid #e4e7ed;
+ }
+
+ .bank-account-dialog .el-dialog__body {
+   padding: 0;
+ }
+
+ .bank-account-dialog .el-dialog__footer {
+   padding: 12px 20px;
+   border-top: 1px solid #e4e7ed;
+   background-color: #fafafa;
+ }
+
+ .dialog-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   padding: 12px 20px;
+   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+   color: white;
+ }
+
+ .header-content {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+ }
+
+ .header-icon {
+   font-size: 20px;
+   color: white;
+ }
+
+ .dialog-header h4 {
+   margin: 0;
+   color: white;
+   font-weight: 600;
+ }
+
+ .close-button {
+   background-color: rgba(255, 255, 255, 0.2) !important;
+   border: 1px solid rgba(255, 255, 255, 0.3) !important;
+   color: white !important;
+ }
+
+ .close-button:hover {
+   background-color: rgba(255, 255, 255, 0.3) !important;
+ }
+
+ .dialog-content {
+   padding: 12px;
+   max-height: none;
+   overflow: hidden;
+ }
+
+ .form-section {
+   margin-bottom: 12px;
+   border: 1px solid #e4e7ed;
+   border-radius: 8px;
+   padding: 12px;
+   background-color: #fafbfc;
+   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+ }
+
+ .section-header {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 12px;
+   padding-bottom: 6px;
+   border-bottom: 2px solid #e4e7ed;
+ }
+
+ .section-icon {
+   font-size: 16px;
+   color: #409eff;
+ }
+
+ .section-title {
+   margin: 0;
+   color: #303133;
+   font-weight: 600;
+   font-size: 16px;
+ }
+
+.bank-selection-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bank-select {
+  width: 100%;
+}
+
+/* Force proper text alignment in bank select */
+.bank-select .el-input__wrapper {
+  padding: 0;
+  height: 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.bank-select .el-input__inner {
+  padding: 8px 12px;
+  height: 32px;
+  line-height: 1.2;
+  font-size: 14px;
+  color: #303133;
+  background: transparent;
+  border: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Fix selected value positioning in bank select */
+.bank-select .el-input__inner > span {
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.bank-select .el-input__inner::placeholder {
+  color: #c0c4cc;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+ .bank-option {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   padding: 8px 0;
+ }
+
+ .bank-option-icon {
+   color: #409eff;
+   font-size: 14px;
+ }
+
+ .bank-option-name {
+   flex: 1;
+   font-weight: 500;
+ }
+
+ .bank-delete-btn {
+   margin-left: auto;
+   opacity: 0.7;
+ }
+
+ .bank-delete-btn:hover {
+   opacity: 1;
+ }
+
+ .no-banks-option {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   color: #909399;
+   font-style: italic;
+ }
+
+ .bank-actions {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+   margin-top: 8px;
+ }
+
+ .add-bank-btn, .edit-bank-btn {
+   flex: 1;
+   min-width: 120px;
+   height: 32px;
+ }
+
+ .currency-option {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   font-size: 14px;
+ }
+
+ .dialog-footer {
+   display: flex;
+   justify-content: flex-end;
+   gap: 12px;
+ }
+
+ .save-button {
+   min-width: 140px;
+ }
+
+ /* Bank Dialog Styles */
+ .bank-dialog .el-dialog__header {
+   padding: 0;
+   border-bottom: 1px solid #e4e7ed;
+ }
+
+ .bank-dialog .el-dialog__body {
+   padding: 0;
+ }
+
+ .bank-dialog .el-dialog__footer {
+   padding: 12px 20px;
+   border-top: 1px solid #e4e7ed;
+   background-color: #fafafa;
+ }
+
+ /* Form Item Enhancements */
+ .bank-form .el-form-item {
+   margin-bottom: 12px;
+ }
+
+ .bank-form .el-form-item__label {
+   font-weight: 600;
+   color: #606266;
+   line-height: 1.5;
+ }
+
+/* Removed conflicting CSS rules - now using design system */
+
+ .bank-form .el-row {
+   margin: 0 -10px;
+ }
+
+ .bank-form .el-col {
+   padding: 0 10px;
+ }
+
+ /* Switch Enhancements */
+ .switch-container {
+   display: flex;
+   align-items: center;
+   height: 28px;
+ }
+
+ .bank-form .el-switch__label {
+   font-weight: 500;
+ }
+
+ /* Responsive Design */
+ @media (max-width: 768px) {
+   .bank-account-dialog .el-dialog {
+     width: 95% !important;
+     margin: 0 auto;
+   }
+   
+   .bank-dialog .el-dialog {
+     width: 95% !important;
+     margin: 0 auto;
+   }
+   
+   .dialog-content {
+     padding: 16px;
+     max-height: 60vh;
+   }
+   
+   .form-section {
+     padding: 16px;
+     margin-bottom: 16px;
+   }
+   
+   .bank-actions {
+     flex-direction: column;
+     gap: 8px;
+   }
+   
+   .add-bank-btn, .edit-bank-btn {
+     width: 100%;
+     height: 40px;
+   }
+   
+   .bank-form .el-row {
+     margin: 0;
+   }
+   
+   .bank-form .el-col {
+     padding: 0;
+     margin-bottom: 16px;
+   }
+ }
+
+ /* Animation Enhancements */
+ .bank-account-dialog .el-dialog {
+   animation: dialogFadeIn 0.3s ease-out;
+ }
+
+ .bank-dialog .el-dialog {
+   animation: dialogFadeIn 0.3s ease-out;
+ }
+
+ @keyframes dialogFadeIn {
+   from {
+     opacity: 0;
+     transform: scale(0.9) translateY(-20px);
+   }
+   to {
+     opacity: 1;
+     transform: scale(1) translateY(0);
+   }
+ }
+
+ .form-section {
+   animation: sectionSlideIn 0.4s ease-out;
+ }
+
+ @keyframes sectionSlideIn {
+   from {
+     opacity: 0;
+     transform: translateY(10px);
+   }
+   to {
+     opacity: 1;
+     transform: translateY(0);
+   }
  }
  </style>

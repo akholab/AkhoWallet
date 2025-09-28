@@ -45,7 +45,7 @@ class BankAccountModel(models.Model):
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bank_accounts')
-    bank = models.ForeignKey(BankModel, on_delete=models.CASCADE, related_name='accounts', null=True, blank=True)
+    bank = models.ForeignKey(BankModel, on_delete=models.CASCADE, related_name='accounts')
     account_name = models.CharField(max_length=255, help_text="Account name or nickname")
     account_type = models.CharField(max_length=20, choices=ACCOUNT_TYPES, default='checking')
     account_number = models.CharField(max_length=50, blank=True, null=True, help_text="Last 4 digits or masked account number")
@@ -62,8 +62,7 @@ class BankAccountModel(models.Model):
         verbose_name_plural = "Bank Accounts"
     
     def __str__(self):
-        bank_name = self.bank.name if self.bank else "Unknown Bank"
-        return f"{bank_name} - {self.account_name} ({self.account_type})"
+        return f"{self.bank.name} - {self.account_name} ({self.account_type})"
     
     @property
     def masked_account_number(self):

@@ -16,10 +16,8 @@ class BankAccountModelSerializer(serializers.ModelSerializer):
     bank_name = serializers.SerializerMethodField()
     
     def get_bank_name(self, obj):
-        """Get bank name, handling cases where bank might be None"""
-        if obj.bank:
-            return obj.bank.name
-        return "Unknown Bank"
+        """Get bank name"""
+        return obj.bank.name
     
     class Meta:
         model = BankAccountModel
@@ -44,9 +42,11 @@ class BankAccountModelSerializer(serializers.ModelSerializer):
     
     def validate(self, attrs):
         """Custom validation for the entire object"""
-        # Only validate required fields if they are present in the data
+        # Validate required fields
         if 'account_name' in attrs and not attrs['account_name']:
             raise serializers.ValidationError({"account_name": "Account name is required"})
+        if 'bank' in attrs and not attrs['bank']:
+            raise serializers.ValidationError({"bank": "Bank is required"})
         return attrs
 
 
@@ -60,7 +60,7 @@ class BankAccountCreateSerializer(serializers.ModelSerializer):
             'account_number', 'balance', 'currency', 'is_active'
         ]
         extra_kwargs = {
-            'bank': {'required': False}  # Make bank optional for now
+            'bank': {'required': True}  # Bank is now required
         }
     
     def validate_balance(self, value):
